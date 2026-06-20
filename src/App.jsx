@@ -90,10 +90,21 @@ async function dbMigrateLocalData(userId) {
 
 // ─── DESIGN TOKENS ───────────────────────────────────────────────────────────
 const T = {
-  bg: "#0A0A0F", surface: "#13131A", surfaceUp: "#1C1C27",
-  border: "#2A2A3A", accent: "#C8F135", accentDim: "#8AAD22",
-  text: "#F0F0F5", textMuted: "#8888A0", red: "#FF4D6D",
-  gold: "#FFD166", blue: "#4D9FFF",
+  bg: "#080810",
+  surface: "#111118",
+  surfaceUp: "#1A1A28",
+  surfaceHigh: "#22223A",
+  border: "#2A2A45",
+  borderSoft: "#1E1E32",
+  accent: "#E8FF47",
+  accentGlow: "#E8FF4740",
+  accentDim: "#A8B832",
+  text: "#FFFFFF",
+  textMuted: "#52526E",
+  textSub: "#8888A8",
+  red: "#FF4060",
+  gold: "#FFD166",
+  goldGlow: "#FFD16630",
 };
 
 // ─── FREEMIUM CONFIG ─────────────────────────────────────────────────────────
@@ -102,179 +113,614 @@ const PRO_PRICE = "9,99€/mois";
 
 // ─── CSS ─────────────────────────────────────────────────────────────────────
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600&display=swap');
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: ${T.bg}; color: ${T.text}; font-family: 'Inter', sans-serif; min-height: 100vh; }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: ${T.accent};
+    --accent-glow: ${T.accentGlow};
+    --surface: ${T.surface};
+    --border: ${T.border};
+  }
+
+  body {
+    background: ${T.bg};
+    color: ${T.text};
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   .app { display: flex; flex-direction: column; min-height: 100vh; }
 
-  /* NAV */
-  .nav { background: ${T.surface}; border-bottom: 1px solid ${T.border}; padding: 0 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; }
-  .nav-logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 22px; color: ${T.accent}; letter-spacing: 2px; padding: 14px 20px 14px 0; border-right: 1px solid ${T.border}; margin-right: 8px; }
-  .nav-btn { background: none; border: none; color: ${T.textMuted}; font-size: 13px; font-weight: 500; padding: 16px 14px; cursor: pointer; transition: color .15s; letter-spacing: .5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-  .nav-btn:hover { color: ${T.text}; }
+  /* ── SCROLLBAR ───────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: ${T.bg}; }
+  ::-webkit-scrollbar-thumb { background: ${T.border}; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: ${T.textMuted}; }
+
+  /* ── NAV ─────────────────────────────────────────── */
+  .nav {
+    background: ${T.bg}ee;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid ${T.borderSoft};
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 56px;
+  }
+  .nav-logo {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: ${T.accent};
+    padding-right: 24px;
+    border-right: 1px solid ${T.borderSoft};
+    margin-right: 8px;
+    text-shadow: 0 0 20px ${T.accentGlow};
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: ${T.textMuted};
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 18px 14px;
+    cursor: pointer;
+    transition: color .2s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: ${T.textSub}; }
   .nav-btn.active { color: ${T.accent}; border-bottom-color: ${T.accent}; }
   .nav-spacer { flex: 1; }
   .nav-plan { display: flex; align-items: center; gap: 8px; }
 
-  /* MAIN */
-  .main { flex: 1; padding: 24px 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
+  /* ── MAIN ────────────────────────────────────────── */
+  .main { flex: 1; padding: 32px 24px; max-width: 1140px; margin: 0 auto; width: 100%; }
 
-  /* CARDS */
-  .card { background: ${T.surface}; border: 1px solid ${T.border}; border-radius: 10px; padding: 20px; }
-  .card-sm { background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 8px; padding: 16px; }
+  /* ── CARDS ───────────────────────────────────────── */
+  .card {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: ${T.border}; }
+  .card-sm {
+    background: ${T.surfaceUp};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 12px;
+    padding: 16px;
+  }
 
-  /* EXERCISES */
-  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  .ex-card { background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 10px; padding: 16px; cursor: pointer; transition: border-color .15s, transform .1s; }
-  .ex-card:hover { border-color: ${T.accent}; transform: translateY(-2px); }
-  .ex-card.selected { border-color: ${T.accent}; background: #1a1f0d; }
-  .ex-tag { display: inline-block; background: ${T.border}; color: ${T.textMuted}; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin: 2px; }
-  .ex-tag.muscle { background: #1a1f0d; color: ${T.accent}; }
+  /* ── EXERCISE CARDS ──────────────────────────────── */
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .ex-card {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color .25s, transform .2s, box-shadow .25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .ex-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, ${T.accentGlow} 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .ex-card:hover { border-color: ${T.accent}60; transform: translateY(-3px); box-shadow: 0 8px 32px ${T.accentGlow}; }
+  .ex-card:hover::before { opacity: 1; }
+  .ex-card.selected { border-color: ${T.accent}; box-shadow: 0 0 0 1px ${T.accent}40, 0 8px 32px ${T.accentGlow}; }
+  .ex-card.selected::before { opacity: 1; }
 
-  /* FILTERS */
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .filter-btn { background: ${T.surfaceUp}; border: 1px solid ${T.border}; color: ${T.textMuted}; font-size: 12px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .15s; }
-  .filter-btn:hover, .filter-btn.active { background: ${T.accent}; border-color: ${T.accent}; color: #000; font-weight: 600; }
+  .ex-tag {
+    display: inline-flex;
+    align-items: center;
+    background: ${T.surfaceUp};
+    color: ${T.textMuted};
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin: 2px;
+    border: 1px solid ${T.borderSoft};
+  }
+  .ex-tag.muscle { background: ${T.accentGlow}; color: ${T.accent}; border-color: ${T.accent}30; }
 
-  /* INPUTS */
-  .search-input { background: ${T.surfaceUp}; border: 1px solid ${T.border}; color: ${T.text}; font-size: 14px; padding: 10px 16px; border-radius: 8px; width: 100%; margin-bottom: 16px; outline: none; transition: border-color .15s; }
-  .search-input:focus { border-color: ${T.accent}; }
+  /* ── FILTERS ─────────────────────────────────────── */
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-btn {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    color: ${T.textMuted};
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-btn:hover { border-color: ${T.border}; color: ${T.textSub}; }
+  .filter-btn.active { background: ${T.accent}; border-color: ${T.accent}; color: #000; }
+
+  /* ── INPUTS ──────────────────────────────────────── */
+  .search-input {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    color: ${T.text};
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    padding: 12px 18px;
+    border-radius: 12px;
+    width: 100%;
+    margin-bottom: 20px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search-input:focus { border-color: ${T.accent}60; box-shadow: 0 0 0 3px ${T.accentGlow}; }
   .search-input::placeholder { color: ${T.textMuted}; }
-  .prog-label { font-size: 13px; color: ${T.textMuted}; margin-bottom: 6px; display: block; }
-  .prog-select, .prog-textarea { background: ${T.surfaceUp}; border: 1px solid ${T.border}; color: ${T.text}; font-size: 14px; padding: 10px 14px; border-radius: 8px; width: 100%; outline: none; font-family: inherit; }
-  .prog-select:focus, .prog-textarea:focus { border-color: ${T.accent}; }
+
+  .prog-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: ${T.textMuted}; margin-bottom: 8px; display: block; }
+  .prog-select, .prog-textarea {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    color: ${T.text};
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    padding: 12px 16px;
+    border-radius: 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+  }
+  .prog-select:focus, .prog-textarea:focus { border-color: ${T.accent}60; box-shadow: 0 0 0 3px ${T.accentGlow}; }
   .prog-textarea { resize: vertical; min-height: 80px; }
-  .prog-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .prog-form { display: grid; gap: 16px; }
-  .mini-input { background: ${T.surface}; border: 1px solid ${T.border}; color: ${T.text}; font-size: 13px; padding: 5px 8px; border-radius: 6px; width: 100%; text-align: center; outline: none; font-family: inherit; }
-  .mini-input:focus { border-color: ${T.accent}; }
+  .prog-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .prog-form { display: grid; gap: 20px; }
 
-  /* BUTTONS */
-  .btn { border: none; border-radius: 8px; font-size: 14px; font-weight: 600; padding: 12px 24px; cursor: pointer; transition: all .15s; font-family: inherit; }
-  .btn-primary { background: ${T.accent}; color: #000; }
-  .btn-primary:hover { background: #d8ff50; }
-  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
-  .btn-ghost { background: transparent; color: ${T.textMuted}; border: 1px solid ${T.border}; }
-  .btn-ghost:hover { border-color: ${T.text}; color: ${T.text}; }
-  .btn-pro { background: linear-gradient(135deg, #FFD166, #FF9A3C); color: #000; font-weight: 700; }
-  .btn-pro:hover { filter: brightness(1.1); }
+  .mini-input {
+    background: ${T.bg};
+    border: 1px solid ${T.borderSoft};
+    color: ${T.text};
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 7px 8px;
+    border-radius: 8px;
+    width: 100%;
+    text-align: center;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .mini-input:focus { border-color: ${T.accent}60; }
 
-  /* AI */
-  .ai-output { background: #0d1a0d; border: 1px solid ${T.accent}40; border-radius: 10px; padding: 20px; margin-top: 20px; white-space: pre-wrap; font-size: 14px; line-height: 1.7; color: #d0f0a0; }
-  .dot-pulse { display: flex; gap: 4px; align-items: center; }
-  .dot-pulse span { width: 6px; height: 6px; background: ${T.accent}; border-radius: 50%; animation: pulse 1.2s ease-in-out infinite; }
+  /* ── BUTTONS ─────────────────────────────────────── */
+  .btn {
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: .5px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: ${T.accent};
+    color: #000;
+    box-shadow: 0 0 20px ${T.accentGlow};
+  }
+  .btn-primary:hover { background: #f0ff6a; box-shadow: 0 0 30px ${T.accent}60; }
+  .btn-primary:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; transform: none; }
+  .btn-ghost {
+    background: transparent;
+    color: ${T.textMuted};
+    border: 1px solid ${T.borderSoft};
+  }
+  .btn-ghost:hover { border-color: ${T.border}; color: ${T.text}; }
+  .btn-pro {
+    background: linear-gradient(135deg, #FFD166, #FF9A3C);
+    color: #000;
+    font-weight: 800;
+    box-shadow: 0 4px 20px ${T.goldGlow};
+  }
+  .btn-pro:hover { filter: brightness(1.08); box-shadow: 0 4px 28px #FFD16650; }
+  .btn-pro:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ── AI OUTPUT ───────────────────────────────────── */
+  .ai-output {
+    background: #0A1A0A;
+    border: 1px solid ${T.accent}30;
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 20px;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #C0E890;
+    font-family: 'Inter', sans-serif;
+    box-shadow: inset 0 0 40px ${T.accentGlow};
+  }
+  .dot-pulse { display: flex; gap: 5px; align-items: center; }
+  .dot-pulse span {
+    width: 6px; height: 6px;
+    background: ${T.accent};
+    border-radius: 50%;
+    animation: pulse 1.4s ease-in-out infinite;
+    box-shadow: 0 0 6px ${T.accent};
+  }
   .dot-pulse span:nth-child(2) { animation-delay: .2s; }
   .dot-pulse span:nth-child(3) { animation-delay: .4s; }
-  @keyframes pulse { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+  @keyframes pulse { 0%,80%,100%{opacity:.15;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
 
-  /* TRACKER */
-  .session-list { display: flex; flex-direction: column; gap: 12px; }
-  .session-card { background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 10px; padding: 16px; }
-  .session-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .session-date { font-size: 12px; color: ${T.textMuted}; }
-  .session-title { font-size: 16px; font-weight: 600; }
-  .stat-chip { background: ${T.surface}; border: 1px solid ${T.border}; border-radius: 6px; padding: 4px 10px; font-size: 12px; color: ${T.textMuted}; }
-  .stat-chip span { color: ${T.accent}; font-weight: 600; }
+  /* ── TRACKER ─────────────────────────────────────── */
+  .session-list { display: flex; flex-direction: column; gap: 14px; }
+  .session-card {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color .2s;
+  }
+  .session-card:hover { border-color: ${T.border}; }
+  .session-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .session-date { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: ${T.textMuted}; }
+  .session-title { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .stat-chip {
+    background: ${T.surfaceUp};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: ${T.textMuted};
+    font-weight: 500;
+  }
+  .stat-chip span { color: ${T.accent}; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
 
-  /* SECTION */
-  .section-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 1px; margin-bottom: 6px; }
-  .section-sub { color: ${T.textMuted}; font-size: 14px; margin-bottom: 24px; }
+  /* ── SECTION TITLES ──────────────────────────────── */
+  .section-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    line-height: 1.1;
+  }
+  .section-sub { color: ${T.textMuted}; font-size: 14px; margin-bottom: 28px; line-height: 1.5; }
 
-  /* MODAL */
-  .modal-bg { position: fixed; inset: 0; background: #000b; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .modal { background: ${T.surface}; border: 1px solid ${T.border}; border-radius: 14px; padding: 24px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; }
-  .modal-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; margin-bottom: 16px; }
+  /* ── MODALS ──────────────────────────────────────── */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: #000000cc;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    animation: fadeIn .2s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: ${T.surface};
+    border: 1px solid ${T.border};
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    animation: slideUp .25s ease-out;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
 
-  /* BADGE */
-  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
-  .badge-green { background: #0d1a0d; color: #4dff8f; border: 1px solid #4dff8f40; }
-  .badge-orange { background: #1a150d; color: #ffb84d; border: 1px solid #ffb84d40; }
-  .badge-red { background: #1a0d0d; color: ${T.red}; border: 1px solid ${T.red}40; }
-  .badge-pro { background: linear-gradient(135deg, #3d2a00, #2a1a00); color: ${T.gold}; border: 1px solid ${T.gold}50; }
+  /* ── BADGES ──────────────────────────────────────── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 20px;
+  }
+  .badge-green { background: #0A2010; color: #3DFF80; border: 1px solid #3DFF8030; }
+  .badge-orange { background: #201508; color: #FF9A3C; border: 1px solid #FF9A3C30; }
+  .badge-red { background: #200810; color: ${T.red}; border: 1px solid ${T.red}30; }
+  .badge-pro { background: linear-gradient(135deg, #3d2a00, #2a1a00); color: ${T.gold}; border: 1px solid ${T.gold}40; }
 
-  /* LIMIT BAR */
-  .limit-bar { background: ${T.border}; border-radius: 4px; height: 5px; width: 100%; }
-  .limit-fill { border-radius: 4px; height: 100%; transition: width .4s; }
-  .limit-fill.ok { background: ${T.accent}; }
-  .limit-fill.warn { background: #ffb84d; }
+  /* ── LIMIT BARS ──────────────────────────────────── */
+  .limit-bar { background: ${T.surfaceHigh}; border-radius: 4px; height: 3px; width: 100%; margin-top: 8px; overflow: hidden; }
+  .limit-fill { border-radius: 4px; height: 100%; transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .limit-fill.ok { background: ${T.accent}; box-shadow: 0 0 6px ${T.accentGlow}; }
+  .limit-fill.warn { background: #FF9A3C; }
   .limit-fill.full { background: ${T.red}; }
 
-  /* PAYWALL */
-  .paywall { background: linear-gradient(135deg, #13131A, #1a1500); border: 1px solid ${T.gold}40; border-radius: 14px; padding: 32px 24px; text-align: center; margin-top: 20px; }
-  .paywall-icon { font-size: 36px; margin-bottom: 12px; }
-  .paywall-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; color: ${T.gold}; margin-bottom: 8px; }
-  .paywall-sub { color: ${T.textMuted}; font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
-  .paywall-features { display: grid; gap: 8px; text-align: left; margin-bottom: 24px; }
-  .paywall-feature { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  .paywall-feature .check { color: ${T.accent}; font-size: 16px; }
+  /* ── PAYWALL ─────────────────────────────────────── */
+  .paywall {
+    background: linear-gradient(135deg, ${T.surface}, #1A1500);
+    border: 1px solid ${T.gold}30;
+    border-radius: 20px;
+    padding: 40px 28px;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .paywall-icon { font-size: 40px; margin-bottom: 14px; }
+  .paywall-title { font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 26px; color: ${T.gold}; margin-bottom: 8px; }
+  .paywall-sub { color: ${T.textMuted}; font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
 
-  /* PRICING CARDS */
-  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-  .pricing-card { border: 1px solid ${T.border}; border-radius: 12px; padding: 20px; position: relative; }
-  .pricing-card.pro { border-color: ${T.gold}; background: linear-gradient(135deg, #1a1500, #13131A); }
-  .pricing-popular { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: ${T.gold}; color: #000; font-size: 10px; font-weight: 700; padding: 3px 12px; border-radius: 20px; white-space: nowrap; }
-  .pricing-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 4px; }
-  .pricing-price { font-size: 28px; font-weight: 700; color: ${T.accent}; margin-bottom: 4px; }
+  /* ── PRICING ─────────────────────────────────────── */
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .pricing-card { border: 1px solid ${T.borderSoft}; border-radius: 16px; padding: 24px; position: relative; background: ${T.surface}; transition: border-color .2s; }
+  .pricing-card:hover { border-color: ${T.border}; }
+  .pricing-card.pro { border-color: ${T.gold}50; background: linear-gradient(135deg, #1A1500, ${T.surface}); }
+  .pricing-popular {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(90deg, #FFD166, #FF9A3C);
+    color: #000; font-size: 9px; font-weight: 800; letter-spacing: 1px;
+    text-transform: uppercase; padding: 4px 14px; border-radius: 20px; white-space: nowrap;
+  }
+  .pricing-name { font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 20px; margin-bottom: 6px; }
+  .pricing-price { font-size: 32px; font-weight: 800; color: ${T.accent}; font-family: 'DM Sans', sans-serif; margin-bottom: 2px; }
   .pricing-price.gold { color: ${T.gold}; }
-  .pricing-period { font-size: 11px; color: ${T.textMuted}; margin-bottom: 16px; }
-  .pricing-feature { font-size: 12px; color: ${T.textMuted}; padding: 3px 0; display: flex; gap: 6px; }
+  .pricing-period { font-size: 11px; color: ${T.textMuted}; margin-bottom: 20px; }
+  .pricing-feature { font-size: 13px; color: ${T.textMuted}; padding: 5px 0; display: flex; gap: 8px; border-bottom: 1px solid ${T.borderSoft}; }
+  .pricing-feature:last-child { border-bottom: none; }
   .pricing-feature.on { color: ${T.text}; }
 
-  /* USAGE BANNER */
-  .usage-banner { background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  /* ── USAGE BANNER ────────────────────────────────── */
+  .usage-banner {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
   .usage-item { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
-  .usage-label { font-size: 11px; color: ${T.textMuted}; }
-  .usage-val { font-size: 13px; font-weight: 600; }
+  .usage-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: ${T.textMuted}; }
+  .usage-val { font-size: 14px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
 
-  /* CHAT */
-  .chat-box { background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 10px; height: 340px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 80%; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
-  .msg-user { background: ${T.accent}; color: #000; align-self: flex-end; }
-  .msg-ai { background: ${T.surface}; border: 1px solid ${T.border}; align-self: flex-start; }
-  .chat-input-row { display: flex; gap: 10px; margin-top: 12px; }
-  .chat-input { flex: 1; background: ${T.surfaceUp}; border: 1px solid ${T.border}; color: ${T.text}; font-size: 14px; padding: 11px 16px; border-radius: 8px; outline: none; font-family: inherit; }
-  .chat-input:focus { border-color: ${T.accent}; }
+  /* ── CHAT ────────────────────────────────────────── */
+  .chat-box {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 14px;
+    height: 360px; overflow-y: auto;
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .msg {
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    animation: msgIn .2s ease-out;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-user { background: ${T.accent}; color: #000; font-weight: 500; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg-ai { background: ${T.surfaceUp}; border: 1px solid ${T.borderSoft}; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .chat-input-row { display: flex; gap: 10px; margin-top: 14px; }
+  .chat-input {
+    flex: 1;
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    color: ${T.text};
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    padding: 12px 18px;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .chat-input:focus { border-color: ${T.accent}60; box-shadow: 0 0 0 3px ${T.accentGlow}; }
 
-  /* MISC */
-  .empty { text-align: center; padding: 48px 24px; color: ${T.textMuted}; }
-  .empty-icon { font-size: 40px; margin-bottom: 12px; }
-  .divider { border: none; border-top: 1px solid ${T.border}; margin: 16px 0; }
+  /* ── STREAK & GAMIFICATION ───────────────────────── */
+  .streak-hero {
+    background: linear-gradient(135deg, #1A1200, ${T.surface});
+    border: 1px solid ${T.gold}30;
+    border-radius: 20px;
+    padding: 28px;
+    display: flex; align-items: center; gap: 28px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+  }
+  .streak-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, ${T.goldGlow} 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .streak-flame { font-size: 52px; line-height: 1; animation: flicker 2s ease-in-out infinite; }
+  @keyframes flicker { 0%,100%{transform:scale(1) rotate(-2deg)} 50%{transform:scale(1.05) rotate(2deg)} }
+  .streak-num { font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 52px; color: ${T.gold}; line-height: 1; text-shadow: 0 0 30px ${T.goldGlow}; }
+  .streak-label { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: ${T.textMuted}; margin-top: 4px; }
+  .streak-best { font-size: 13px; color: ${T.textMuted}; }
+  .streak-best span { color: ${T.text}; font-weight: 700; }
 
-  /* STREAK & GAMIFICATION */
-  .streak-hero { background: linear-gradient(135deg, #1a1500, #13131A); border: 1px solid ${T.gold}40; border-radius: 14px; padding: 24px; display: flex; align-items: center; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
-  .streak-flame { font-size: 48px; line-height: 1; }
-  .streak-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 40px; color: ${T.gold}; line-height: 1; }
-  .streak-label { font-size: 12px; color: ${T.textMuted}; margin-top: 2px; }
-  .streak-best { font-size: 12px; color: ${T.textMuted}; }
-  .streak-best span { color: ${T.text}; font-weight: 600; }
-
-  .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-  .badge-card { background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 10px; padding: 16px 12px; text-align: center; transition: all .15s; }
-  .badge-card.locked { opacity: .35; filter: grayscale(1); }
-  .badge-card.unlocked { border-color: ${T.gold}60; background: linear-gradient(135deg, #1a1500, ${T.surfaceUp}); }
-  .badge-card-icon { font-size: 30px; margin-bottom: 8px; }
-  .badge-card-label { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
-  .badge-card-desc { font-size: 10px; color: ${T.textMuted}; line-height: 1.3; }
+  .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .badge-card {
+    background: ${T.surfaceUp};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 14px;
+    padding: 20px 14px;
+    text-align: center;
+    transition: all .2s;
+  }
+  .badge-card.locked { opacity: .28; filter: grayscale(1); }
+  .badge-card.unlocked { border-color: ${T.gold}40; background: linear-gradient(135deg, #1A1200, ${T.surfaceUp}); box-shadow: 0 4px 20px ${T.goldGlow}; }
+  .badge-card-icon { font-size: 32px; margin-bottom: 10px; }
+  .badge-card-label { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .badge-card-desc { font-size: 10px; color: ${T.textMuted}; line-height: 1.4; }
 
   .pr-list { display: flex; flex-direction: column; gap: 8px; }
-  .pr-row { display: flex; justify-content: space-between; align-items: center; background: ${T.surfaceUp}; border: 1px solid ${T.border}; border-radius: 8px; padding: 10px 16px; font-size: 13px; }
-  .pr-row .pr-weight { color: ${T.accent}; font-weight: 700; }
+  .pr-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: ${T.surfaceUp};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    transition: border-color .2s;
+  }
+  .pr-row:hover { border-color: ${T.border}; }
+  .pr-row .pr-weight { color: ${T.accent}; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
 
-  .chart-card { background: ${T.surface}; border: 1px solid ${T.border}; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
-  .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .chart-card { background: ${T.surface}; border: 1px solid ${T.borderSoft}; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+  .chart-title { font-size: 13px; font-weight: 700; letter-spacing: .5px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; color: ${T.text}; }
 
-  .pr-toast { position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #1a1500, #13131A); border: 1px solid ${T.gold}; border-radius: 12px; padding: 16px 20px; z-index: 300; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 30px #0008; animation: slideIn .3s ease-out; max-width: 320px; }
-  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-  .pr-toast-icon { font-size: 28px; }
-  .pr-toast-title { font-weight: 700; color: ${T.gold}; font-size: 13px; }
-  .pr-toast-sub { font-size: 12px; color: ${T.textMuted}; }
+  /* ── PR TOAST ────────────────────────────────────── */
+  .pr-toast {
+    position: fixed; top: 24px; right: 24px;
+    background: linear-gradient(135deg, #1A1200, ${T.surface});
+    border: 1px solid ${T.gold}60;
+    border-radius: 16px;
+    padding: 18px 22px;
+    z-index: 300;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 8px 40px #00000080, 0 0 0 1px ${T.gold}20;
+    animation: toastIn .35s cubic-bezier(.4,0,.2,1);
+    max-width: 320px;
+  }
+  @keyframes toastIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .pr-toast-icon { font-size: 30px; }
+  .pr-toast-title { font-weight: 800; color: ${T.gold}; font-size: 13px; font-family: 'DM Sans', sans-serif; }
+  .pr-toast-sub { font-size: 12px; color: ${T.textMuted}; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
 
-  @media (max-width: 600px) {
+  /* ── PROGRESS BAR (generic) ──────────────────────── */
+  .progress-bar { background: ${T.surfaceHigh}; border-radius: 4px; height: 4px; width: 100%; overflow: hidden; }
+  .progress-fill { background: ${T.accent}; border-radius: 4px; height: 100%; transition: width .6s cubic-bezier(.4,0,.2,1); box-shadow: 0 0 8px ${T.accentGlow}; }
+
+  /* ── EMPTY STATE ─────────────────────────────────── */
+  .empty { text-align: center; padding: 64px 24px; color: ${T.textMuted}; }
+  .empty-icon { font-size: 44px; margin-bottom: 14px; opacity: .5; }
+
+  /* ── LANDING PAGE ────────────────────────────────── */
+  .landing { min-height: 100vh; display: flex; flex-direction: column; }
+  .landing-hero {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .landing-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, ${T.accentGlow} 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .landing-logo {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 800;
+    font-size: clamp(64px, 12vw, 120px);
+    letter-spacing: 12px;
+    color: ${T.accent};
+    text-shadow: 0 0 60px ${T.accent}60;
+    line-height: 1;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .landing-tagline {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: ${T.textSub};
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 48px;
+    position: relative;
+  }
+  .landing-tagline strong { color: ${T.text}; }
+  .landing-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; position: relative; }
+  .landing-stats {
+    display: flex; gap: 48px; justify-content: center;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid ${T.borderSoft};
+    flex-wrap: wrap;
+  }
+  .landing-stat-num { font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 36px; color: ${T.text}; }
+  .landing-stat-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: ${T.textMuted}; margin-top: 4px; }
+
+  .landing-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    padding: 60px 24px;
+    max-width: 1140px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .landing-feature {
+    background: ${T.surface};
+    border: 1px solid ${T.borderSoft};
+    border-radius: 16px;
+    padding: 28px;
+    transition: border-color .25s, transform .2s;
+  }
+  .landing-feature:hover { border-color: ${T.accent}40; transform: translateY(-4px); }
+  .landing-feature-icon { font-size: 32px; margin-bottom: 16px; }
+  .landing-feature-title { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+  .landing-feature-desc { font-size: 13px; color: ${T.textMuted}; line-height: 1.6; }
+
+  .landing-footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: ${T.textMuted};
+    border-top: 1px solid ${T.borderSoft};
+  }
+
+  /* ── DIVIDER ─────────────────────────────────────── */
+  .divider { border: none; border-top: 1px solid ${T.borderSoft}; margin: 20px 0; }
+
+  /* ── RESPONSIVE ──────────────────────────────────── */
+  @media (max-width: 640px) {
     .prog-row, .pricing-grid { grid-template-columns: 1fr; }
     .ex-grid { grid-template-columns: 1fr; }
-    .nav-btn { padding: 16px 10px; font-size: 11px; }
+    .nav-btn { padding: 18px 10px; font-size: 10px; letter-spacing: 1px; }
+    .main { padding: 20px 16px; }
+    .landing-stats { gap: 28px; }
+    .badge-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
   }
 `;
+
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 // Champs vidéo par exercice :
@@ -620,7 +1066,7 @@ function PaywallModal({ onClose, onUpgrade, reason }) {
       <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 480 }}>
         <div style={{ textAlign: "center", paddingBottom: 8 }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>🔒</div>
-          <div style={{ fontFamily: "'Barlow Condensed'", fontWeight: 700, fontSize: 26, color: T.gold, marginBottom: 6 }}>
+          <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 26, color: T.gold, marginBottom: 6 }}>
             LIMITE ATTEINTE
           </div>
           <div style={{ color: T.textMuted, fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
@@ -731,7 +1177,7 @@ function useAuth() {
 
 // ─── ÉCRAN DE CONNEXION ──────────────────────────────────────────────────────
 function AuthScreen({ onGuestMode }) {
-  const [mode, setMode] = useState("login");
+  const [view, setView] = useState("landing"); // "landing" | "login" | "signup"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -741,20 +1187,20 @@ function AuthScreen({ onGuestMode }) {
   const translateError = (msg) => ({
     "Invalid login credentials": "Email ou mot de passe incorrect.",
     "User already registered": "Un compte existe déjà avec cet email.",
-    "Email not confirmed": "Confirme ton email avant de te connecter (vérifie ta boîte mail).",
-    "Password should be at least 6 characters.": "Le mot de passe doit contenir au moins 6 caractères.",
+    "Email not confirmed": "Confirme ton email avant de te connecter.",
+    "Password should be at least 6 characters.": "6 caractères minimum.",
   }[msg] || msg);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(""); setInfo("");
     if (!email || !password) { setError("Renseigne ton email et ton mot de passe."); return; }
-    if (password.length < 6) { setError("Le mot de passe doit contenir au moins 6 caractères."); return; }
+    if (password.length < 6) { setError("6 caractères minimum."); return; }
     setLoading(true);
-    const { data, error } = mode === "login" ? await dbSignIn(email, password) : await dbSignUp(email, password);
+    const { data, error } = view === "login" ? await dbSignIn(email, password) : await dbSignUp(email, password);
     setLoading(false);
     if (error) { setError(translateError(error.message)); return; }
-    if (mode === "signup" && !data.session) { setInfo("Compte créé. Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter."); return; }
+    if (view === "signup" && !data.session) { setInfo("Compte créé ! Vérifie ta boîte mail pour confirmer."); return; }
   };
 
   const handleGoogle = async () => {
@@ -763,43 +1209,126 @@ function AuthScreen({ onGuestMode }) {
     if (error) setError(translateError(error.message));
   };
 
+  const FEATURES = [
+    { icon: "🏋️", title: "Base d'exercices intelligente", desc: "Charges suggérées calculées selon ton profil et ton 1RM réel — pas des estimations génériques." },
+    { icon: "⚡", title: "Programme IA sur-mesure", desc: "Claude analyse ton historique de séances et adapte le programme à ta progression réelle." },
+    { icon: "📈", title: "Progression qui se voit", desc: "Graphiques de volume, records personnels, streaks — tu vois exactement où tu en es." },
+    { icon: "🤖", title: "Coach IA conversationnel", desc: "Pose tes questions à tout moment. Le coach connaît tes charges et tes tendances." },
+  ];
+
+  if (view === "landing") return (
+    <div className="app">
+      <style>{css}</style>
+      <div className="landing">
+        {/* HERO */}
+        <div className="landing-hero">
+          <div className="landing-glow" />
+          <div className="landing-logo">FORGE</div>
+          <div className="landing-tagline">
+            Le coaching sportif que tu mérites.<br />
+            <strong>Alimenté par l'IA. Calibré sur toi.</strong>
+          </div>
+          <div className="landing-cta">
+            <button className="btn btn-primary" style={{ fontSize: 15, padding: "14px 32px" }} onClick={() => setView("signup")}>
+              Commencer gratuitement
+            </button>
+            <button className="btn btn-ghost" style={{ fontSize: 15, padding: "14px 32px" }} onClick={() => setView("login")}>
+              Se connecter
+            </button>
+          </div>
+          <div className="landing-stats">
+            {[
+              { num: "15+", label: "Exercices guidés" },
+              { num: "IA", label: "Coach personnel" },
+              { num: "100%", label: "Personnalisé" },
+              { num: "0€", label: "Pour commencer" },
+            ].map(s => (
+              <div key={s.label} style={{ textAlign: "center" }}>
+                <div className="landing-stat-num">{s.num}</div>
+                <div className="landing-stat-label">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* FEATURES */}
+        <div className="landing-features">
+          {FEATURES.map(f => (
+            <div key={f.title} className="landing-feature">
+              <div className="landing-feature-icon">{f.icon}</div>
+              <div className="landing-feature-title">{f.title}</div>
+              <div className="landing-feature-desc">{f.desc}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* BOTTOM CTA */}
+        <div style={{ textAlign: "center", padding: "40px 24px 60px" }}>
+          <div style={{ fontSize: 28, fontFamily: "'DM Sans', sans-serif", fontWeight: 800, marginBottom: 12 }}>
+            Prêt à forger ton physique ?
+          </div>
+          <div style={{ color: T.textMuted, fontSize: 14, marginBottom: 28 }}>Gratuit pour commencer. PRO à 9,99€/mois.</div>
+          <button className="btn btn-primary" style={{ fontSize: 15, padding: "14px 40px" }} onClick={() => setView("signup")}>
+            Créer mon compte gratuit
+          </button>
+          <div style={{ marginTop: 16 }}>
+            <button onClick={onGuestMode} style={{ background: "none", border: "none", color: T.textMuted, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>
+              Continuer sans compte (données locales uniquement)
+            </button>
+          </div>
+        </div>
+
+        <div className="landing-footer">
+          © 2026 FORGE · Propulsé par l'IA Claude d'Anthropic
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="app">
       <style>{css}</style>
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-        <div className="card" style={{ maxWidth: 400, width: "100%", padding: 36 }}>
-          <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 28, color: T.accent, letterSpacing: 2, textAlign: "center", marginBottom: 4 }}>FORGE</div>
-          <div style={{ textAlign: "center", color: T.textMuted, fontSize: 13, marginBottom: 28 }}>
-            {mode === "login" ? "Connecte-toi pour continuer" : "Crée ton compte gratuit"}
-          </div>
-
-          <button onClick={handleGoogle} className="btn btn-ghost" style={{ width: "100%", marginBottom: 20 }}>🔵 Continuer avec Google</button>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "20px 0", color: T.textMuted, fontSize: 12 }}>
-            <div style={{ flex: 1, height: 1, background: T.border }} />ou par email<div style={{ flex: 1, height: 1, background: T.border }} />
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            <input type="email" placeholder="ton@email.com" value={email} onChange={e => setEmail(e.target.value)} className="search-input" />
-            <input type="password" placeholder="Mot de passe (6 caractères min.)" value={password} onChange={e => setPassword(e.target.value)} className="search-input" />
-            {error && <div style={{ color: T.red, fontSize: 13, marginBottom: 14 }}>{error}</div>}
-            {info && <div style={{ color: T.accent, fontSize: 13, marginBottom: 14 }}>{info}</div>}
-            <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: "100%" }}>
-              {loading ? "Chargement..." : mode === "login" ? "Se connecter" : "Créer mon compte"}
-            </button>
-          </form>
-
-          <div style={{ textAlign: "center", marginTop: 20, fontSize: 13, color: T.textMuted }}>
-            {mode === "login" ? (
-              <>Pas encore de compte ? <button onClick={() => { setMode("signup"); setError(""); setInfo(""); }} style={{ background: "none", border: "none", color: T.accent, cursor: "pointer", fontWeight: 600 }}>Inscris-toi</button></>
-            ) : (
-              <>Déjà un compte ? <button onClick={() => { setMode("login"); setError(""); setInfo(""); }} style={{ background: "none", border: "none", color: T.accent, cursor: "pointer", fontWeight: 600 }}>Connecte-toi</button></>
-            )}
-          </div>
-
-          <button onClick={onGuestMode} className="btn btn-ghost" style={{ width: "100%", marginTop: 20, fontSize: 12 }}>
-            Continuer sans compte (mode invité, données locales uniquement)
+        <div style={{ maxWidth: 400, width: "100%" }}>
+          <button onClick={() => setView("landing")} style={{ background: "none", border: "none", color: T.textMuted, cursor: "pointer", fontSize: 13, marginBottom: 24, display: "flex", alignItems: "center", gap: 6 }}>
+            ← Retour
           </button>
+          <div className="card" style={{ padding: 36 }}>
+            <div style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 26, color: T.accent, letterSpacing: 4, textAlign: "center", marginBottom: 4, textShadow: `0 0 20px ${T.accentGlow}` }}>FORGE</div>
+            <div style={{ textAlign: "center", color: T.textMuted, fontSize: 13, marginBottom: 28 }}>
+              {view === "login" ? "Bon retour 👋" : "Crée ton compte gratuit"}
+            </div>
+
+            <button onClick={handleGoogle} className="btn btn-ghost" style={{ width: "100%", marginBottom: 20 }}>
+              🔵 Continuer avec Google
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "20px 0", color: T.textMuted, fontSize: 11, letterSpacing: 1, textTransform: "uppercase" }}>
+              <div style={{ flex: 1, height: 1, background: T.borderSoft }} />ou<div style={{ flex: 1, height: 1, background: T.borderSoft }} />
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div style={{ marginBottom: 12 }}>
+                <input type="email" placeholder="ton@email.com" value={email} onChange={e => setEmail(e.target.value)} className="search-input" style={{ marginBottom: 0 }} />
+              </div>
+              <div style={{ marginBottom: 16 }}>
+                <input type="password" placeholder="Mot de passe (6 min.)" value={password} onChange={e => setPassword(e.target.value)} className="search-input" style={{ marginBottom: 0 }} />
+              </div>
+              {error && <div style={{ color: T.red, fontSize: 13, marginBottom: 14, padding: "10px 14px", background: `${T.red}10`, borderRadius: 8, border: `1px solid ${T.red}30` }}>{error}</div>}
+              {info && <div style={{ color: T.accent, fontSize: 13, marginBottom: 14, padding: "10px 14px", background: T.accentGlow, borderRadius: 8 }}>{info}</div>}
+              <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: "100%", fontSize: 14 }}>
+                {loading ? <span style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "center" }}><div className="dot-pulse"><span /><span /><span /></div></span> : view === "login" ? "Se connecter" : "Créer mon compte"}
+              </button>
+            </form>
+
+            <div style={{ textAlign: "center", marginTop: 20, fontSize: 13, color: T.textMuted }}>
+              {view === "login" ? (
+                <>Pas encore de compte ?{" "}<button onClick={() => { setView("signup"); setError(""); setInfo(""); }} style={{ background: "none", border: "none", color: T.accent, cursor: "pointer", fontWeight: 700 }}>Inscris-toi</button></>
+              ) : (
+                <>Déjà un compte ?{" "}<button onClick={() => { setView("login"); setError(""); setInfo(""); }} style={{ background: "none", border: "none", color: T.accent, cursor: "pointer", fontWeight: 700 }}>Connecte-toi</button></>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1142,7 +1671,7 @@ Fournis un programme structuré semaine par semaine avec exercices, séries × r
 
 Important — auto-régulation : si les tendances de performance indiquent une stagnation sur un exercice, propose une variation (changement d'angle, de tempo, ou semaine de décharge) plutôt que de répéter la même charge. Si elles indiquent une régression, réduis légèrement le volume ou la charge sur cet exercice et mentionne explicitement la nécessité de récupération. Si elles indiquent une progression nette, propose une légère surcharge progressive cohérente avec la tendance observée.`;
     try {
-      const res = await fetch("/api/claude", {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1500, messages: [{ role: "user", content: prompt }] })
@@ -1260,7 +1789,7 @@ function TrackerTab({ sessions, addSession, usage, triggerPaywall, profile, sess
           { label: "VOLUME TOTAL (kg)", val: Math.round(totalVol).toLocaleString() },
         ].map(s => (
           <div key={s.label} className="card" style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 28, fontFamily: "'Barlow Condensed'", fontWeight: 700, color: T.accent }}>{s.val}</div>
+            <div style={{ fontSize: 28, fontFamily: "'DM Sans'", fontWeight: 700, color: T.accent }}>{s.val}</div>
             <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2 }}>{s.label}</div>
           </div>
         ))}
@@ -1515,7 +2044,7 @@ function CoachTab({ usage, triggerPaywall, sessions, profile }) {
     try {
       const performanceContext = analyzePerformanceTrend(sessions || []);
       const profileLine = profile?.bodyWeight ? `Poids de corps : ${profile.bodyWeight}kg, niveau ${profile.level}.` : "Profil physique non renseigné.";
-      const res = await fetch("/api/claude", {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1597,7 +2126,7 @@ function PricingTab({ isPro, onUpgrade }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 40, maxWidth: 700 }}>
         <div className="card">
-          <div style={{ fontFamily: "'Barlow Condensed'", fontWeight: 700, fontSize: 22, marginBottom: 4 }}>GRATUIT</div>
+          <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 22, marginBottom: 4 }}>GRATUIT</div>
           <div style={{ fontSize: 36, fontWeight: 700, color: T.accent, marginBottom: 2 }}>0€</div>
           <div style={{ fontSize: 12, color: T.textMuted, marginBottom: 20 }}>pour toujours</div>
           {free.map((f, i) => (
@@ -1610,7 +2139,7 @@ function PricingTab({ isPro, onUpgrade }) {
 
         <div className="card" style={{ border: `1px solid ${T.gold}`, background: "linear-gradient(135deg, #1a1500, #13131A)", position: "relative" }}>
           <div style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: T.gold, color: "#000", fontSize: 10, fontWeight: 700, padding: "3px 14px", borderRadius: 20, whiteSpace: "nowrap" }}>PLUS POPULAIRE</div>
-          <div style={{ fontFamily: "'Barlow Condensed'", fontWeight: 700, fontSize: 22, color: T.gold, marginBottom: 4 }}>PRO</div>
+          <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 22, color: T.gold, marginBottom: 4 }}>PRO</div>
           <div style={{ fontSize: 36, fontWeight: 700, color: T.gold, marginBottom: 2 }}>9,99€</div>
           <div style={{ fontSize: 12, color: T.textMuted, marginBottom: 4 }}>par mois</div>
           <div style={{ fontSize: 12, color: T.accent, marginBottom: 20 }}>ou 79,99€/an — économise 40€</div>
@@ -1627,7 +2156,7 @@ function PricingTab({ isPro, onUpgrade }) {
       </div>
 
       <div className="card" style={{ maxWidth: 700 }}>
-        <div style={{ fontFamily: "'Barlow Condensed'", fontWeight: 700, fontSize: 20, marginBottom: 16 }}>FOIRE AUX QUESTIONS</div>
+        <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 20, marginBottom: 16 }}>FOIRE AUX QUESTIONS</div>
         {[
           { q: "Puis-je annuler à tout moment ?", r: "Oui, sans engagement. L'annulation prend effet à la fin de la période en cours." },
           { q: "Mes données sont-elles conservées si je passe au gratuit ?", r: "Oui, toutes tes séances et programmes restent accessibles, mais tu ne pourras plus en créer de nouveaux au-delà des limites gratuites." },
@@ -1654,7 +2183,7 @@ function ProfileTab({ profile, updateProfile, setOneRM }) {
       <p className="section-sub">Renseigne tes infos pour obtenir des charges suggérées personnalisées dans les exercices et les séances</p>
 
       <div className="card" style={{ marginBottom: 20 }}>
-        <div style={{ fontFamily: "'Barlow Condensed'", fontWeight: 700, fontSize: 18, marginBottom: 16 }}>INFOS GÉNÉRALES</div>
+        <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 18, marginBottom: 16 }}>INFOS GÉNÉRALES</div>
         <div className="prog-row">
           <div>
             <label className="prog-label">POIDS DE CORPS (kg)</label>
@@ -1679,7 +2208,7 @@ function ProfileTab({ profile, updateProfile, setOneRM }) {
       </div>
 
       <div className="card">
-        <div style={{ fontFamily: "'Barlow Condensed'", fontWeight: 700, fontSize: 18, marginBottom: 4 }}>CHARGES MAXIMALES (1RM)</div>
+        <div style={{ fontFamily: "'DM Sans'", fontWeight: 700, fontSize: 18, marginBottom: 4 }}>CHARGES MAXIMALES (1RM)</div>
         <div style={{ fontSize: 12, color: T.textMuted, marginBottom: 16, lineHeight: 1.5 }}>
           Optionnel mais recommandé : ton 1RM (charge max sur une répétition) donne des suggestions bien plus précises que l'estimation par niveau. Laisse vide si tu ne connais pas.
         </div>
