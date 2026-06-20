@@ -1142,7 +1142,7 @@ Fournis un programme structuré semaine par semaine avec exercices, séries × r
 
 Important — auto-régulation : si les tendances de performance indiquent une stagnation sur un exercice, propose une variation (changement d'angle, de tempo, ou semaine de décharge) plutôt que de répéter la même charge. Si elles indiquent une régression, réduis légèrement le volume ou la charge sur cet exercice et mentionne explicitement la nécessité de récupération. Si elles indiquent une progression nette, propose une légère surcharge progressive cohérente avec la tendance observée.`;
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch("/api/claude", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1500, messages: [{ role: "user", content: prompt }] })
@@ -1515,7 +1515,7 @@ function CoachTab({ usage, triggerPaywall, sessions, profile }) {
     try {
       const performanceContext = analyzePerformanceTrend(sessions || []);
       const profileLine = profile?.bodyWeight ? `Poids de corps : ${profile.bodyWeight}kg, niveau ${profile.level}.` : "Profil physique non renseigné.";
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch("/api/claude", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
